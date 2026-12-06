@@ -1,0 +1,156 @@
+package finance.daoImpl;
+
+import finance.model.Subscription;
+import finance.dao.SubscriptionDAO;
+import finance.model.BillingCycle;
+import finance.model.SubscriptionStatus;
+import finance.model.Category;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+
+public class SubscriptionDAOMySql extends AbstractDAO implements SubscriptionDAO {
+
+    public SubscriptionDAOMySql() throws SQLException {
+        super();
+    }
+
+    @Override
+    public void addSubscription(Subscription subscription, int profileId) throws SQLException {
+
+        String sql = "INSERT INTO subscription (name, cost, billing_cycle, category, status, start_date, next_renewal_date, profile_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (PreparedStatement pst = connection.prepareStatement(sql)) {
+            pst.setString(1, subscription.getName());
+            pst.setDouble(2, subscription.getCost());
+            pst.setString(3, subscription.getBillingCycle().name());
+            pst.setString(4, subscription.getCategory().name());
+            pst.setString(5, subscription.getStatus().name());
+            pst.setDate(6, java.sql.Date.valueOf(subscription.getStartDate()));
+            pst.setDate(7, java.sql.Date.valueOf(subscription.getNextRenewalDate()));
+            pst.setInt(8, profileId);
+            pst.executeUpdate();
+        }
+
+    }
+
+    @Override
+    public void updateSubscription(Subscription subscription, int profileId) throws SQLException {
+        String sql = "UPDATE subscription SET name = ?, cost = ?, billing_cycle = ?, category = ?, status = ?, start_date = ?, next_renewal_date = ? WHERE id = ? AND profile_id = ?";
+
+        try (PreparedStatement pst = connection.prepareStatement(sql)) {
+            pst.setString(1, subscription.getName());
+            pst.setDouble(2, subscription.getCost());
+            pst.setString(3, subscription.getBillingCycle().name());
+            pst.setString(4, subscription.getCategory().name());
+            pst.setString(5, subscription.getStatus().name());
+            pst.setDate(6, java.sql.Date.valueOf(subscription.getStartDate()));
+            pst.setDate(7, java.sql.Date.valueOf(subscription.getNextRenewalDate()));
+            pst.setInt(8, subscription.getId());
+            pst.setInt(9, profileId);
+            pst.executeUpdate();
+        }
+    }
+
+    @Override
+    public void changeSubscriptionStatus(int subscriptionId, int profileId, SubscriptionStatus status) throws SQLException {
+        String sql = "UPDATE subscription SET status = ? WHERE id = ? AND profile_id = ?";
+
+        try (PreparedStatement pst = connection.prepareStatement(sql)) {
+            pst.setString(1, status.name());
+            pst.setInt(2, subscriptionId);
+            pst.setInt(3, profileId);
+            pst.executeUpdate();
+        }
+    }
+
+
+    @Override
+    public void deleteSubscription(int subscriptionId, int profileId) throws SQLException {
+        String sql = "DELETE FROM subscription WHERE id = ? AND profile_id = ?";
+
+        try (PreparedStatement pst = connection.prepareStatement(sql)) {
+            pst.setInt(1, subscriptionId);
+            pst.setInt(2, profileId);
+            pst.executeUpdate();
+        }
+    }
+
+    @Override
+    public Subscription getSubscriptionById(int subscriptionId) throws SQLException {
+        String sql = "SELECT * FROM subscription WHERE id = ?";
+
+        try (PreparedStatement pst = connection.prepareStatement(sql)) {
+            pst.setInt(1, subscriptionId);
+            try (ResultSet rs = pst.executeQuery()) {
+                if (rs.next()) {
+                    String name = rs.getString("name");
+                    double cost = rs.getDouble("cost");
+                    BillingCycle billingCycle = BillingCycle.valueOf(rs.getString("billing_cycle"));
+                    Category category = Category.valueOf(rs.getString("category"));
+                    LocalDate startDate = rs.getDate("start_date").toLocalDate();
+                    LocalDate nextRenewalDate = rs.getDate("next_renewal_date").toLocalDate();
+                    SubscriptionStatus status = SubscriptionStatus.valueOf(rs.getString("status"));
+                    int profileId = rs.getInt("profile_id");
+                    return new Subscription(subscriptionId, name, cost, billingCycle, category, status, startDate, nextRenewalDate, profileId);
+                }
+            }
+        }
+    }
+
+    @Override
+    public List<Subscription> getAllSubscriptions(int profileId) throws SQLException {
+        String sql = "SELECT * FROM subscription WHERE profile_id = ?";
+        List<Subscription> subscriptions = new ArrayList<>();
+
+        try (PreparedStatement pst = connection.prepareStatement(sql)) {
+            pst.setInt(1, profileId);
+            try (ResultSet rs = pst.executeQuery()) {
+                while (rs.next()) {
+                    String name = rs.getString("name");
+                    double cost = rs.getDouble("cost");
+                    BillingCycle billingCycle = BillingCycle.valueOf(rs.getString("billing_cycle"));
+                    Category category = Category.valueOf(rs.getString("category"));
+                    LocalDate startDate = rs.getDate("start_date").toLocalDate();
+                    LocalDate nextRenewalDate = rs.getDate("next_renewal_date").toLocalDate();
+                    SubscriptionStatus status = SubscriptionStatus.valueOf(rs.getString("status"));
+                    int subscriptionId = rs.getInt("id");
+                    subscriptions.add(new Subscription(subscriptionId, name, cost, billingCycle, category, status, startDate, nextRenewalDate, profileId));
+                }
+            }
+        }
+        return subscriptions;
+    }
+
+    @Override
+    public List<Subscription> getAllSubscriptionsByRange(int profileId, String startDate, String endDate) throws SQLException {
+        String sql = "SELECT * FROM subscription WHERE profile_id = ? AND created_at BETWEEN ? AND ?";
+        List<Subscription> subscriptions = new ArrayList<>();
+
+        try (PreparedStatement pst = connection.prepareStatement(sql)) {
+            pst.setInt(1, profileId);
+            pst.setString(2, startDate);
+            pst.setString(3, endDate);
+            try (ResultSet rs = pst.executeQuery()) {
+                while (rs.next()) {
+                    int subscriptionId = rs.getInt("id");
+                    String name = rs.getString("name");
+                    double cost = rs.getDouble("cost");
+                    BillingCycle billingCycle = BillingCycle.valueOf(rs.getString("billing_cycle"));
+                    Category category = Category.valueOf(rs.getString("category"));
+                    LocalDate start = rs.getDate("start_date").toLocalDate();
+                    LocalDate nextRenewalDate = rs.getDate("next_renewal_date").toLocalDate();
+                    SubscriptionStatus status = SubscriptionStatus.valueOf(rs.getString("status"));
+                    subscriptions.add(new Subscription(subscriptionId, name, cost, billingCycle, category, status, start, nextRenewalDate, profileId));
+                }
+            }
+        }
+        return subscriptions;
+    }
+
+}
