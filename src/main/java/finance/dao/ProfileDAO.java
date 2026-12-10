@@ -3,6 +3,7 @@ package finance.dao;
 import finance.model.Profile;
 
 import java.util.List;
+import java.sql.SQLException;
 
 public interface ProfileDAO {
 

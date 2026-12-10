@@ -3,6 +3,7 @@ package finance.daoImpl;
 
 import finance.database.SingleConnexion;
 import java.sql.Connection;
+import java.sql.SQLException;
 
 public abstract class AbstractDAO {
 

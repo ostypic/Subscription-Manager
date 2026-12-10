@@ -1,7 +1,6 @@
-package main.java.finance.model;
+package finance.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.math.RoundingMode;
 import java.util.List;
 
@@ -42,6 +41,10 @@ public class Subscription {
 
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {

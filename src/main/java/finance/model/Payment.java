@@ -1,4 +1,7 @@
-package main.java.finance.model;
+package finance.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class Payment {
 
@@ -63,7 +66,7 @@ public class Payment {
     }
 
     public boolean isPaymentSuccessful() {
-        return this.status == PaymentStatus.SUCCESSFUL;
+        return this.status == PaymentStatus.PAID;
     }
 
 }

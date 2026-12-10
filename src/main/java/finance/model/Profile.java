@@ -1,4 +1,4 @@
-package main.java.finance.model;
+package finance.model;
 import java.time.LocalDateTime;
 
 public class Profile {

@@ -177,24 +177,24 @@ public class PaymentMenu {
 
             switch (choice) {
                 case 1:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     addPayment();
-                    TerminalUtilities.pause(scanner);         
+                    TerminalUtils.pause(scanner);         
                     break;
                 case 2:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     viewAllPayments();
-                    TerminalUtilities.pause(scanner);                 
+                    TerminalUtils.pause(scanner);                 
                     break;
                 case 3:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     viewPaymentsBySubscription();
-                    TerminalUtilities.pause(scanner);             
+                    TerminalUtils.pause(scanner);             
                     break;
                 case 4:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     viewPaymentsByRange(); 
-                    TerminalUtilities.pause(scanner);                 
+                    TerminalUtils.pause(scanner);                 
                     break;
                 case 0:
                     return;

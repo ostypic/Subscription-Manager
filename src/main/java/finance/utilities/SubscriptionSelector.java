@@ -2,23 +2,27 @@ package finance.utilities;
 
 import java.util.List;
 
+import finance.model.Profile;
 import finance.model.Subscription;
 import finance.dao.SubscriptionDAO;
 
-import finance.util.Scanner;
+import java.util.Scanner;
+
+import java.sql.SQLException;
 
 
-public class SubscriptionSelector {
+public class SubscriptionSelector{
 
     private SubscriptionDAO subscriptionDAO;
     private Scanner scanner;
+    private Profile selectedProfile;
 
-    public SubscriptionSelector(SubscriptionDAO subscriptionDAO, Scanner scanner) {
+    public SubscriptionSelector(SubscriptionDAO subscriptionDAO, Scanner scanner, Profile selectedProfile) {
         this.subscriptionDAO = subscriptionDAO;
         this.scanner = scanner;
     }
 
-    public Subscription selectSubscription() {
+    public Subscription selectSubscription() throws SQLException{
         List<Subscription> subscriptions =
                 subscriptionDAO.getAllSubscriptions(selectedProfile.getId());
 
@@ -31,7 +35,7 @@ public class SubscriptionSelector {
             Subscription s = subscriptions.get(i);
 
             System.out.printf("%d. %s | %.2f | %s%n",
-                    i + 1, s.getName(), s.getCost(), s.getStatus());
+                    i + 1, s.getName(), s.getPrice(), s.getStatus());
         }
 
         System.out.print("Select a subscription: ");

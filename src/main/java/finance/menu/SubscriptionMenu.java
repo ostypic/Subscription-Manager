@@ -16,6 +16,7 @@ import finance.utilities.InputValidator;
 import finance.utilities.SubscriptionSelector;
 import finance.utilities.TerminalUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
@@ -25,14 +26,13 @@ public class SubscriptionMenu {
     private Profile selectedProfile;
     private SubscriptionDAO subscriptionDAO;
     private Scanner scanner;
-    private SubscriptorSelector subselector;
-    private TerminalUtils wrapper;
+    private SubscriptionSelector subselector;
 
     public SubscriptionMenu(Profile selectedProfile, SubscriptionDAO subscriptionDAO, Scanner scanner) {
         this.selectedProfile = selectedProfile;
         this.subscriptionDAO = subscriptionDAO;
         this.scanner = scanner;
-        this.subselector = new SubscriptorSelector(subscriptionDAO, scanner);
+        this.subselector = new SubscriptionSelector(subscriptionDAO, scanner, selectedProfile);
     }
 
     public LocalDate calculateNextRenewalDate(LocalDate startDate, BillingCycle billingCycle) {
@@ -58,7 +58,7 @@ public class SubscriptionMenu {
         System.out.print("Enter subscription name: ");
         String name = scanner.nextLine();
         System.out.print("Enter subscription price: ");
-        double amount = scanner.nextDouble();
+        BigDecimal amount = scanner.nextBigDecimal();
         System.out.print("Enter subscription start date (YYYY-MM-DD): ");
         String startDateStr = scanner.nextLine();
         BillingCycle billingCycle = InputValidator.readEnum(scanner, BillingCycle.class, "Enter billing cycle (MONTHLY/YEARLY): ");
@@ -66,7 +66,7 @@ public class SubscriptionMenu {
         SubscriptionStatus status = SubscriptionStatus.PENDING; // Default status
         LocalDate nextRenewalDate = calculateNextRenewalDate(LocalDate.parse(startDateStr), billingCycle);
 
-        Subscription subscription = new Subscription(name, amount, billingCycle, category, status, LocalDate.parse(startDateStr), nextRenewalDate, selectedProfile.getId());
+        Subscription subscription = new Subscription(name, amount, billingCycle, category, status, LocalDate.parse(startDateStr), nextRenewalDate, selectedProfile);
 
         try {
             subscriptionDAO.addSubscription(subscription, selectedProfile.getId());
@@ -77,14 +77,21 @@ public class SubscriptionMenu {
     }
 
     public void deleteSubscription() {
-        Subscription subscription = subselector.selectSubscription();
+        Subscription subscription;
 
-        if (currentSubscription == null) {
+        try {
+            subscription = subselector.selectSubscription();
+        } catch (Exception e) {
+            System.out.println("Error retrieving subscriptions");
+            return;
+        };
+
+        if (subscription == null) {
             return;
         }
 
         try {
-            subscriptionDAO.deleteSubscription(current_subscription.getId(), selectedProfile.getId());
+            subscriptionDAO.deleteSubscription(subscription.getId(), selectedProfile.getId());
             System.out.println("Subscription deleted successfully.");
         } catch (Exception e) {
             System.out.println("Error deleting subscription: " + e.getMessage());
@@ -110,7 +117,7 @@ public class SubscriptionMenu {
                         "%d. %-15s | %.2f | %-8s | %s%n",
                         i + 1,
                         s.getName(),
-                        s.getCost(),
+                        s.getPrice(),
                         s.getBillingCycle(),
                         s.getStatus()
                    );
@@ -122,15 +129,22 @@ public class SubscriptionMenu {
    }
 
    public void viewSubscriptionDetails() {
-        Subscription subscription = subselector.selectSubscription();
+         Subscription subscription;
 
-        if (selectedsub == null) {
+        try {
+            subscription = subselector.selectSubscription();
+        } catch (Exception e) {
+            System.out.println("Error retrieving subscriptions");
+            return;
+        };
+
+        if (subscription == null) {
             return;
         }
 
         System.out.println("\n========== SUBSCRIPTION DETAILS ==========");
         System.out.println("Name: " + subscription.getName());
-        System.out.println("Price: " + subscription.getCost());
+        System.out.println("Price: " + subscription.getPrice());
         System.out.println("Billing Cycle: " + subscription.getBillingCycle());
         System.out.println("Category: " + subscription.getCategory());
         System.out.println("Status: " + subscription.getStatus());
@@ -168,7 +182,14 @@ public class SubscriptionMenu {
     }
 
     public void changeSubscriptionStatus() {
-        Subscription subscription = subselector.selectSubscription();
+         Subscription subscription;
+
+        try {
+            subscription = subselector.selectSubscription();
+        } catch (Exception e) {
+            System.out.println("Error retrieving subscriptions");
+            return;
+        };
 
         if (subscription == null) {
             return;
@@ -176,7 +197,7 @@ public class SubscriptionMenu {
 
         SubscriptionStatus newStatus = InputValidator.readEnum(scanner, SubscriptionStatus.class, "Enter new subscription status (ACTIVE/CANCELED/SUSPENDED): ");
         subscriptionDAO.changeSubscriptionStatus(subscription.getId(), selectedProfile.getId(), newStatus);
-        subscription.updateDetails(subscription.getName(), subscription.getCost(), subscription.getBillingCycle(), subscription.getCategory(), newStatus, subscription.getStartDate(), subscription.getNextRenewalDate());
+        subscription.updateDetails(subscription.getName(), subscription.getPrice(), subscription.getBillingCycle(), subscription.getCategory(), newStatus, subscription.getStartDate(), subscription.getNextRenewalDate());
         System.out.println("Subscription status updated successfully.");
 
         }
@@ -200,7 +221,7 @@ public class SubscriptionMenu {
                 for (Subscription s : subscriptions) {
                     System.out.printf("%-15s | %.2f | %-8s | %s%n",
                             s.getName(),
-                            s.getCost(),
+                            s.getPrice(),
                             s.getBillingCycle(),
                             s.getStatus());
                 }
@@ -229,39 +250,39 @@ public class SubscriptionMenu {
 
             switch (choice) {
                 case 1:
-                    TerminalUtilities.clearScreen();
-                    addSubscription(selectedProfile.getId());
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.clearScreen();
+                    addSubscription();
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 2:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     viewAllSubscriptions();
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 3:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     viewSubscriptionDetails();
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 4:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     updateSubscription();
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 5:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     changeSubscriptionStatus();
                     break;
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.pause(scanner); 
                 case 6:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     deleteSubscription();
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 7:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     searchSubscriptionsByDateRange();
-                    TerminalUtilities.pause(scanner);
+                    TerminalUtils.pause(scanner);
                     break;
                 case 0:
                     return; // return to the previous menu

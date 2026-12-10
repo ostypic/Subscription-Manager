@@ -1,5 +1,7 @@
 package finance.utilities;
 
+import java.util.Scanner;
+
 
 public class TerminalUtils {
 

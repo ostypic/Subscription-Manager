@@ -1,12 +1,14 @@
 package finance.daoImpl;
 
 import finance.model.Subscription;
+import finance.model.Profile;
+import finance.dao.ProfileDAO;
 import finance.dao.SubscriptionDAO;
 import finance.model.BillingCycle;
 import finance.model.SubscriptionStatus;
-import main.java.finance.daoImpl.AbstractDAO;
 import finance.model.Category;
 
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -28,7 +30,7 @@ public class SubscriptionDAOMySql extends AbstractDAO implements SubscriptionDAO
 
         try (PreparedStatement pst = connection.prepareStatement(sql)) {
             pst.setString(1, subscription.getName());
-            pst.setDouble(2, subscription.getCost());
+            pst.setBigDecimal(2, subscription.getPrice());
             pst.setString(3, subscription.getBillingCycle().name());
             pst.setString(4, subscription.getCategory().name());
             pst.setString(5, subscription.getStatus().name());
@@ -53,7 +55,7 @@ public class SubscriptionDAOMySql extends AbstractDAO implements SubscriptionDAO
 
         try (PreparedStatement pst = connection.prepareStatement(sql)) {
             pst.setString(1, subscription.getName());
-            pst.setDouble(2, subscription.getCost());
+            pst.setBigDecimal(2, subscription.getPrice());
             pst.setString(3, subscription.getBillingCycle().name());
             pst.setString(4, subscription.getCategory().name());
             pst.setString(5, subscription.getStatus().name());
@@ -99,17 +101,21 @@ public class SubscriptionDAOMySql extends AbstractDAO implements SubscriptionDAO
             try (ResultSet rs = pst.executeQuery()) {
                 if (rs.next()) {
                     String name = rs.getString("name");
-                    double cost = rs.getDouble("cost");
+                    BigDecimal cost = rs.getBigDecimal("cost");
                     BillingCycle billingCycle = BillingCycle.valueOf(rs.getString("billing_cycle"));
                     Category category = Category.valueOf(rs.getString("category"));
                     LocalDate startDate = rs.getDate("start_date").toLocalDate();
                     LocalDate nextRenewalDate = rs.getDate("next_renewal_date").toLocalDate();
                     SubscriptionStatus status = SubscriptionStatus.valueOf(rs.getString("status"));
-                    int profileId = rs.getInt("profile_id");
-                    return new Subscription(subscriptionId, name, cost, billingCycle, category, status, startDate, nextRenewalDate, profileId);
+
+                    ProfileDAO profileDAO = new ProfileDAOMySql();
+                    Profile profile = profileDAO.getProfileById(profileId);
+
+                    return new Subscription(subscriptionId, name, cost, billingCycle, category, status, startDate, nextRenewalDate, profile);
                 }
             }
         }
+        return null;
     }
 
     @Override
@@ -122,14 +128,18 @@ public class SubscriptionDAOMySql extends AbstractDAO implements SubscriptionDAO
             try (ResultSet rs = pst.executeQuery()) {
                 while (rs.next()) {
                     String name = rs.getString("name");
-                    double cost = rs.getDouble("cost");
+                    BigDecimal cost = rs.getBigDecimal("cost");
                     BillingCycle billingCycle = BillingCycle.valueOf(rs.getString("billing_cycle"));
                     Category category = Category.valueOf(rs.getString("category"));
                     LocalDate startDate = rs.getDate("start_date").toLocalDate();
                     LocalDate nextRenewalDate = rs.getDate("next_renewal_date").toLocalDate();
                     SubscriptionStatus status = SubscriptionStatus.valueOf(rs.getString("status"));
                     int subscriptionId = rs.getInt("id");
-                    subscriptions.add(new Subscription(subscriptionId, name, cost, billingCycle, category, status, startDate, nextRenewalDate, profileId));
+
+                    ProfileDAO profileDAO = new ProfileDAOMySql();
+                    Profile profile = profileDAO.getProfileById(profileId);
+
+                    subscriptions.add(new Subscription(subscriptionId, name, cost, billingCycle, category, status, startDate, nextRenewalDate, profile));
                 }
             }
         }
@@ -137,25 +147,30 @@ public class SubscriptionDAOMySql extends AbstractDAO implements SubscriptionDAO
     }
 
     @Override
-    public List<Subscription> getAllSubscriptionsByRange(int profileId, String startDate, String endDate) throws SQLException {
+    public List<Subscription> getAllSubscriptionsByRange(int profileId, LocalDate startDate, LocalDate endDate) throws SQLException {
         String sql = "SELECT * FROM subscription WHERE profile_id = ? AND created_at BETWEEN ? AND ?";
         List<Subscription> subscriptions = new ArrayList<>();
 
         try (PreparedStatement pst = connection.prepareStatement(sql)) {
             pst.setInt(1, profileId);
-            pst.setString(2, startDate);
-            pst.setString(3, endDate);
+            pst.setDate(1, java.sql.Date.valueOf(startDate));
+            pst.setDate(1, java.sql.Date.valueOf(endDate));
             try (ResultSet rs = pst.executeQuery()) {
                 while (rs.next()) {
                     int subscriptionId = rs.getInt("id");
                     String name = rs.getString("name");
-                    double cost = rs.getDouble("cost");
+                    BigDecimal cost = rs.getBigDecimal("cost");
                     BillingCycle billingCycle = BillingCycle.valueOf(rs.getString("billing_cycle"));
                     Category category = Category.valueOf(rs.getString("category"));
                     LocalDate start = rs.getDate("start_date").toLocalDate();
                     LocalDate nextRenewalDate = rs.getDate("next_renewal_date").toLocalDate();
                     SubscriptionStatus status = SubscriptionStatus.valueOf(rs.getString("status"));
-                    subscriptions.add(new Subscription(subscriptionId, name, cost, billingCycle, category, status, start, nextRenewalDate, profileId));
+
+                    ProfileDAO profileDAO = new ProfileDAOMySql();
+                    Profile profile = profileDAO.getProfileById(profileId);
+
+
+                    subscriptions.add(new Subscription(subscriptionId, name, cost, billingCycle, category, status, start, nextRenewalDate, profile));
                 }
             }
         }

@@ -8,6 +8,7 @@ import finance.model.Profile;
 import finance.model.Subscription;
 
 import finance.utilities.TerminalUtilities;
+import finance.utilities.TerminalUtils;
 import main.java.finance.menu.PaymentMenu;
 import main.java.finance.menu.SubscriptionMenu;
 
@@ -59,23 +60,23 @@ public class ProfileMenu {
 
             switch (choice) {
                 case 1:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     viewProfileDetails();
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 2:
-                    TerminalUtilities.clearScreen();
-                    subscriptionMenu.showSubscriptionMenu();
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.clearScreen();
+                    subscriptionMenu.displaySubscriptionMenu();
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 3:
-                    TerminalUtilities.clearScreen();
+                    TerminalUtils.clearScreen();
                     paymentMenu.showPaymentMenu();
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 4:
                     System.out.println("analyticsdao to be implemented later i guess");
-                    TerminalUtilities.pause(scanner); 
+                    TerminalUtils.pause(scanner); 
                     break;
                 case 5:
                     return; // exit the profile menu and return to the main menu

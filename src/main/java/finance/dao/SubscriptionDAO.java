@@ -16,7 +16,7 @@ public interface SubscriptionDAO {
 
     void deleteSubscription(int subscriptionId, int profileId) throws SQLException;  // Updated method, a profile can't delete another profile's id, so we need to pass profileId to check
 
-    Subscription getSubscriptionById(int subscriptionId) throws SQLException;
+    Subscription getSubscriptionById(int subscriptionId, int profileId) throws SQLException;
 
     List<Subscription> getAllSubscriptions(int profileId) throws SQLException;
 
