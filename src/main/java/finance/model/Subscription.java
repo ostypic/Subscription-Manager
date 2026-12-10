@@ -17,6 +17,17 @@ public class Subscription {
 
     private List<Payment> payments;
 
+     public Subscription(String name, BigDecimal price, BillingCycle billingCycle, Category category, SubscriptionStatus status, LocalDate startDate, LocalDate nextRenewalDate, Profile profile) {
+        this.name = name;
+        this.price = price;
+        this.billingCycle = billingCycle;
+        this.category = category;
+        this.status = status;
+        this.startDate = startDate;
+        this.nextRenewalDate = nextRenewalDate;
+        this.profile = profile;
+    } // for creating new subscription, id is auto incremented in the db
+
     public Subscription(int id, String name, BigDecimal price, BillingCycle billingCycle, Category category, SubscriptionStatus status, LocalDate startDate, LocalDate nextRenewalDate, Profile profile) {
         this.id = id;
         this.name = name;
@@ -27,7 +38,7 @@ public class Subscription {
         this.startDate = startDate;
         this.nextRenewalDate = nextRenewalDate;
         this.profile = profile;
-    }
+    }  // retrieved from the database
 
     public int getId() {
         return id;

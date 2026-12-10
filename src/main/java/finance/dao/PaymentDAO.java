@@ -2,6 +2,7 @@ package finance.dao;
 
 import finance.model.Payment;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface PaymentDAO {
@@ -14,7 +15,7 @@ public interface PaymentDAO {
 
     public List<Payment> getAllPayments(int profileId) throws SQLException;
 
-    public List<Payment> getAllPaymentsByRange(int profileId, String startDate, String endDate) throws SQLException;
+    public List<Payment> getAllPaymentsByRange(int profileId, LocalDate startDate, LocalDate endDate) throws SQLException;
 
 }
 

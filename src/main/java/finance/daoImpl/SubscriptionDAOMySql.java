@@ -4,6 +4,7 @@ import finance.model.Subscription;
 import finance.dao.SubscriptionDAO;
 import finance.model.BillingCycle;
 import finance.model.SubscriptionStatus;
+import main.java.finance.daoImpl.AbstractDAO;
 import finance.model.Category;
 
 import java.sql.PreparedStatement;
@@ -35,8 +36,15 @@ public class SubscriptionDAOMySql extends AbstractDAO implements SubscriptionDAO
             pst.setDate(7, java.sql.Date.valueOf(subscription.getNextRenewalDate()));
             pst.setInt(8, profileId);
             pst.executeUpdate();
-        }
 
+            try (ResultSet keys = pst.getGeneratedKeys()) {
+                if (keys.next()) {
+                    subscription.setId(keys.getInt(1));
+                } else {
+                    throw new SQLException("Failed to retrieve generated subscription ID.");
+                }
+            }
+        }
     }
 
     @Override
@@ -82,11 +90,12 @@ public class SubscriptionDAOMySql extends AbstractDAO implements SubscriptionDAO
     }
 
     @Override
-    public Subscription getSubscriptionById(int subscriptionId) throws SQLException {
-        String sql = "SELECT * FROM subscription WHERE id = ?";
+    public Subscription getSubscriptionById(int subscriptionId, int profileId) throws SQLException {
+        String sql = "SELECT * FROM subscription WHERE id = ? AND profile_id = ?";
 
         try (PreparedStatement pst = connection.prepareStatement(sql)) {
             pst.setInt(1, subscriptionId);
+            pst.setInt(2, profileId);
             try (ResultSet rs = pst.executeQuery()) {
                 if (rs.next()) {
                     String name = rs.getString("name");

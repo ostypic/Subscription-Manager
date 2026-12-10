@@ -7,6 +7,7 @@ import finance.dao.SubscriptionDAO;
 import finance.model.Profile;
 import finance.model.Subscription;
 
+import finance.utilities.TerminalUtilities;
 import main.java.finance.menu.PaymentMenu;
 import main.java.finance.menu.SubscriptionMenu;
 
@@ -34,7 +35,7 @@ public class ProfileMenu {
 
     public ProfileMenu(Profile selectedProfile, SubscriptionDAO subscriptionDAO, PaymentDAO paymentDAO, ProfileDAO profileDAO, Scanner scanner) {
         this.subscriptionMenu = new SubscriptionMenu(selectedProfile, subscriptionDAO, scanner);
-        this.paymentMenu = new PaymentMenu(selectedProfile, paymentDAO, scanner);
+        this.paymentMenu = new PaymentMenu(selectedProfile, paymentDAO, subscriptionDAO, scanner);
         this.selectedProfile = selectedProfile;
         this.subscriptionDAO = subscriptionDAO;
         this.paymentDAO = paymentDAO;
@@ -58,27 +59,29 @@ public class ProfileMenu {
 
             switch (choice) {
                 case 1:
+                    TerminalUtilities.clearScreen();
                     viewProfileDetails();
+                    TerminalUtilities.pause(scanner); 
                     break;
                 case 2:
+                    TerminalUtilities.clearScreen();
                     subscriptionMenu.showSubscriptionMenu();
+                    TerminalUtilities.pause(scanner); 
                     break;
                 case 3:
+                    TerminalUtilities.clearScreen();
                     paymentMenu.showPaymentMenu();
+                    TerminalUtilities.pause(scanner); 
                     break;
                 case 4:
                     System.out.println("analyticsdao to be implemented later i guess");
-                    System.out.println("\nPress press Enter to return to the profile menu:");
-                    scanner.nextLine(); // Wait for user to press Enter
+                    TerminalUtilities.pause(scanner); 
                     break;
                 case 5:
                     return; // exit the profile menu and return to the main menu
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
+        }
     }
-
-
-    
-
 }

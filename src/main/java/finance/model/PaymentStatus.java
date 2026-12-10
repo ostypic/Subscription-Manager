@@ -2,6 +2,6 @@ package finance.model;
 
 public enum PaymentStatus {
     PENDING,
-    SUCCESSFUL,
+    PAID,
     FAILED,
 }

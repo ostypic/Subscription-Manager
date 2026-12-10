@@ -90,11 +90,8 @@ public class Main {
                     } catch (SQLException e) {
                         System.out.println("Error deleting profile: " + e.getMessage());
                     }
-
-
             }
 
         }
-
     }
 }

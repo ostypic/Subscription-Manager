@@ -3,6 +3,7 @@ package finance.dao;
 import finance.model.Subscription;
 import finance.model.SubscriptionStatus;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface SubscriptionDAO {
@@ -19,6 +20,6 @@ public interface SubscriptionDAO {
 
     List<Subscription> getAllSubscriptions(int profileId) throws SQLException;
 
-    List<Subscription> getAllSubscriptionsByRange(int profileId, String startDate, String endDate) throws SQLException;
+    List<Subscription> getAllSubscriptionsByRange(int profileId, LocalDate startDate, LocalDate endDate) throws SQLException;
 
 }
